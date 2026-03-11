@@ -43,22 +43,37 @@ TOTAL_BUDGET = sum(c["current_spend"] for c in CHANNELS.values())
 
 
 # ── Core Model: Diminishing Returns ───────────────────────────────────────
-def channel_revenue(spend, base_roas, saturation):
+def channel_revenue(spend, base_roas, saturation, base_spend=None):
     """
-    Logarithmic response curve — simulates diminishing returns.
-    Revenue increases with spend but at a decreasing rate past saturation.
+    Google Ads square root diminishing returns formula:
+
+        New ROAS = Base ROAS × (Base Spend / New Spend) ^ 0.5
+        New Revenue = New ROAS × New Spend
+
+    This is the formula Google uses internally to estimate how ROAS
+    changes as spend increases. As spend doubles, ROAS falls by ~30%
+    (because 1/√2 ≈ 0.71), so revenue still grows but more slowly.
+
+    base_spend: the reference spend point the base_roas was measured at.
+                Defaults to saturation/3 if not provided (a reasonable
+                assumption for a mid-efficiency operating point).
     """
     if spend <= 0:
         return 0
-    scale = base_roas * saturation
-    revenue = scale * np.log1p(spend / saturation)
+    if base_spend is None:
+        base_spend = saturation / 3  # reference point
+    new_roas = base_roas * (base_spend / spend) ** 0.5
+    revenue = new_roas * spend
     return revenue
 
 
-def marginal_roas(spend, base_roas, saturation, delta=1000):
-    """Returns the incremental revenue per additional $1K spend."""
-    return (channel_revenue(spend + delta, base_roas, saturation) -
-            channel_revenue(spend, base_roas, saturation)) / delta
+def marginal_roas(spend, base_roas, saturation, base_spend=None, delta=1000):
+    """
+    Incremental revenue per additional $1K spend at current spend level.
+    Derived from the square root formula.
+    """
+    return (channel_revenue(spend + delta, base_roas, saturation, base_spend) -
+            channel_revenue(spend, base_roas, saturation, base_spend)) / delta
 
 
 # ── Scenario Builder ───────────────────────────────────────────────────────
