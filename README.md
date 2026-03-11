@@ -17,14 +17,14 @@ This model answers all three — and shows that reoptimising the same budget oft
 
 ## Formula
 
-Uses the **Google Ads square root diminishing returns formula**:
+Uses a **square root diminishing returns model** — a common assumption in media mix modelling:
 
 ```
 New ROAS = Base ROAS × (Base Spend / New Spend) ^ 0.5
 New Revenue = New ROAS × New Spend
 ```
 
-As spend doubles, ROAS falls by ~29% (1/√2 ≈ 0.71) — reflecting how each incremental dollar reaches a progressively less engaged audience. This is the formula Google uses internally for spend forecasting.
+As spend doubles, ROAS falls by ~29% (1/√2 ≈ 0.71) — reflecting how each incremental dollar reaches a progressively less engaged audience. This is a widely used assumption in media mix modelling — ROAS declines as spend increases, but not linearly.
 
 ---
 

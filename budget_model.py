@@ -50,7 +50,7 @@ def channel_revenue(spend, base_roas, saturation, base_spend=None):
         New ROAS = Base ROAS × (Base Spend / New Spend) ^ 0.5
         New Revenue = New ROAS × New Spend
 
-    This is the formula Google uses internally to estimate how ROAS
+    This is a standard assumption in media mix modelling — ROAS declines as spend increases but not linearly. It assumes
     changes as spend increases. As spend doubles, ROAS falls by ~30%
     (because 1/√2 ≈ 0.71), so revenue still grows but more slowly.
 
