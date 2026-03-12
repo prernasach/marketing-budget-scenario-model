@@ -43,37 +43,43 @@ TOTAL_BUDGET = sum(c["current_spend"] for c in CHANNELS.values())
 
 
 # ── Core Model: Diminishing Returns ───────────────────────────────────────
-def channel_revenue(spend, base_roas, saturation, base_spend=None):
+def channel_revenue(spend, base_roas, saturation):
     """
-    Google Ads square root diminishing returns formula:
+    Models diminishing returns using a logarithmic response curve:
 
-        New ROAS = Base ROAS × (Base Spend / New Spend) ^ 0.5
-        New Revenue = New ROAS × New Spend
+        revenue = (base_roas × saturation) × log(1 + spend / saturation)
 
-    This is a standard assumption in media mix modelling — ROAS declines as spend increases but not linearly. It assumes
-    changes as spend increases. As spend doubles, ROAS falls by ~30%
-    (because 1/√2 ≈ 0.71), so revenue still grows but more slowly.
+    A logarithm grows fast at first then slows — exactly how advertising
+    works. Your first $10K reaches your most interested customers and converts
+    well. By the time you've spent $400K, you're reaching people who've seen
+    your ads many times and marginal return is tiny.
 
-    base_spend: the reference spend point the base_roas was measured at.
-                Defaults to saturation/3 if not provided (a reasonable
-                assumption for a mid-efficiency operating point).
+    The scale factor (base_roas × saturation) anchors the curve to realistic
+    revenue numbers. For Google Shopping: 8.5 × 500,000 = 4,250,000.
+
+    Example — Google Shopping at $180K spend:
+        scale = 8.5 × 500,000 = 4,250,000
+        log(1 + 180,000/500,000) = log(1.36) = 0.307
+        revenue = 4,250,000 × 0.307 = ~$1.3M  (ROAS ~7.2x)
     """
     if spend <= 0:
         return 0
-    if base_spend is None:
-        base_spend = saturation / 3  # reference point
-    new_roas = base_roas * (base_spend / spend) ** 0.5
-    revenue = new_roas * spend
-    return revenue
+    scale = base_roas * saturation
+    return scale * np.log1p(spend / saturation)
 
 
-def marginal_roas(spend, base_roas, saturation, base_spend=None, delta=1000):
+def marginal_roas(spend, base_roas, saturation, delta=1000):
     """
     Incremental revenue per additional $1K spend at current spend level.
-    Derived from the square root formula.
+
+        marginal ROAS = (revenue at spend + $1K) − (revenue at spend) / $1K
+
+    Answers: "if I add one more $1,000 to this channel right now, how much
+    extra revenue do I get?" This drives the Optimised scenario — always put
+    the next dollar where marginal ROAS is highest.
     """
-    return (channel_revenue(spend + delta, base_roas, saturation, base_spend) -
-            channel_revenue(spend, base_roas, saturation, base_spend)) / delta
+    return (channel_revenue(spend + delta, base_roas, saturation) -
+            channel_revenue(spend, base_roas, saturation)) / delta
 
 
 # ── Scenario Builder ───────────────────────────────────────────────────────
