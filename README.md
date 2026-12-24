@@ -17,14 +17,13 @@ This model answers all three — and shows that reoptimising the same budget oft
 
 ## Formula
 
-Uses a **square root diminishing returns model** — a common assumption in media mix modelling:
+Uses a **logarithmic response curve** for diminishing returns:
 
 ```
-New ROAS = Base ROAS × (Base Spend / New Spend) ^ 0.5
-New Revenue = New ROAS × New Spend
+Revenue = Base ROAS × Saturation × ln(1 + Spend / Saturation)
 ```
 
-As spend doubles, ROAS falls by ~29% (1/√2 ≈ 0.71) — reflecting how each incremental dollar reaches a progressively less engaged audience. This is a widely used assumption in media mix modelling — ROAS declines as spend increases, but not linearly.
+Each extra dollar returns less than the one before. All channel parameters are illustrative assumptions.
 
 ---
 
@@ -37,14 +36,14 @@ As spend doubles, ROAS falls by ~29% (1/√2 ≈ 0.71) — reflecting how each i
 | Aggressive | $780K | 30% increase applied proportionally |
 | Optimised | $600K | Same budget, reallocated to maximise marginal ROAS |
 
-The **Optimised scenario** uses a greedy marginal ROAS algorithm — iteratively allocating $5K increments to whichever channel has the highest incremental return at its current spend level. This finds the mathematically optimal split of the same $600K.
+The **Optimised scenario** uses a greedy marginal ROAS algorithm — iteratively allocating $5K increments to whichever channel has the highest incremental return at its current spend level. This gives a near-optimal split (in $5K steps, with a $10K floor per channel).
 
 ---
 
 ## Key Findings
 
-1. **Reoptimising the same $600K budget generates $300K in additional revenue** with zero incremental spend — purely by moving money from saturated channels to under-invested ones
-2. **A 30% budget increase produces a blended ROAS of 5.1x** — lower than the current 5.85x but still efficient, confirming room to scale
+1. **Reoptimising the same $600K budget generates about $564K in additional revenue** with zero incremental spend — purely by moving money from saturated channels to under-invested ones
+2. **A 30% budget increase produces a blended ROAS of 4.96x** — lower than the current 5.17x but still efficient, confirming room to scale
 3. **Google Shopping and Performance Max have the highest marginal ROAS** and should receive budget first in any incremental scenario
 4. **Meta and Display saturate fastest** — beyond current spend levels, incremental returns fall sharply
 
@@ -55,21 +54,21 @@ The **Optimised scenario** uses a greedy marginal ROAS algorithm — iteratively
 ### 1. Scenario Comparison
 Spend, projected revenue, and blended ROAS across all 4 scenarios.
 
-![Budget scenario comparison](images/scenario_comparison.png)
+![Budget scenario comparison](outputs/01_scenario_comparison.png)
 
 ---
 
 ### 2. Diminishing Returns Curves
 Revenue response curves for each channel. Dots mark current spend level — channels where the dot sits on the flat part of the curve are oversaturated.
 
-![Diminishing returns by channel](images/diminishing_returns.png)
+![Diminishing returns by channel](outputs/02_diminishing_returns.png)
 
 ---
 
 ### 3. Recommended Budget Reallocation
 How the Optimised scenario moves budget versus Current. Green = increase, red = decrease.
 
-![Budget reallocation waterfall](images/budget_reallocation.png)
+![Budget reallocation waterfall](outputs/03_budget_reallocation.png)
 
 ---
 
@@ -94,7 +93,7 @@ Charts save to `/outputs/`. No external dataset needed — channel parameters ar
 | Meta (Social) | 3.8x | $250K | $150K |
 | Display / Retargeting | 2.9x | $150K | $60K |
 
-Base ROAS values reflect real-world e-commerce benchmarks. Saturation points reflect addressable audience size — Search has a larger high-intent audience than Retargeting, so it saturates at a higher spend level.
+Base ROAS and saturation values are illustrative assumptions, not measured benchmarks.
 
 ---
 

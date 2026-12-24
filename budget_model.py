@@ -175,7 +175,7 @@ def plot_scenario_comparison(results_df):
         ax.set_title(label, fontweight='bold', fontsize=12)
         ax.tick_params(axis='x', rotation=20)
         ax.yaxis.set_major_formatter(
-            mticker.FuncFormatter(lambda x, _: f"${x/1e6:.1f}M" if col != "Overall ROAS" else f"{x:.1f}x")
+            mticker.FuncFormatter(lambda x, _, col=col: f"${x/1e6:.1f}M" if col != "Overall ROAS" else f"{x:.1f}x")
         )
         for bar, val in zip(bars, results_df[col]):
             ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() * 1.01,
